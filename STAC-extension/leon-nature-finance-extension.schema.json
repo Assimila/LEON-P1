@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Assimila/LEON-P1/v0.1.0/STAC-extension/leon-nature-finance-extension.schema.json",
+  "title": "LEON Nature-Finance Extension",
+  "description": "A lightweight STAC extension used in LEON pilots to capture nature/finance-relevant metadata (e.g., pilot ID, workflow role, index type, hydrological context, and intended finance use). Fields are designed for anomaly-based EO screening products and supporting vector/tabular outputs.",
+  "type": "object",
+  "properties": {
+    "properties": {
+      "type": "object",
+      "properties": {
+        "leon:pilot_id": {
+          "type": "string",
+          "description": "LEON pilot identifier (e.g., 'P1').",
+          "examples": ["P1"]
+        },
+        "leon:processing_level": {
+          "type": "string",
+          "description": "Processing level within the LEON workflow.",
+          "enum": ["intermediate_product", "final_product", "supporting_vector", "indicator_table"]
+        },
+        "leon:role_in_workflow": {
+          "type": "string",
+          "description": "Short, human-readable description of how the product is used in the workflow (e.g., baseline reference, hotspot layer, control zone, index output).",
+          "examples": [
+            "baseline_reference_for_anomaly_detection",
+            "annual_hotspot_and_persistence_layer",
+            "upstream_control_zone",
+            "downstream_influence_zone",
+            "composite_risk_index_output"
+          ]
+        },
+        "leon:method_family": {
+          "type": "string",
+          "description": "General method family used to derive the product.",
+          "enum": ["spectral_index", "anomaly_framework", "hydrological_zoning", "composite_index", "anomaly_and_hotspot_detection", "other"]
+        },
+        "leon:index_type": {
+          "type": "string",
+          "description": "Optical index used where relevant. Use 'NDTI' for turbidity/TSS proxy, 'NDCI' for chlorophyll-related proxy, or 'multiple' if more than one index is included.",
+          "enum": ["NDTI", "NDCI", "RRED", "multiple", "none"]
+        },
+        "leon:signal_type": {
+          "type": "string",
+          "description": "Type of EO-derived signal represented by the product.",
+          "enum": ["baseline", "anomaly", "exceedance", "persistence", "hotspot", "zone", "composite_score", "hotspot_persistence", "none"]
+        },
+        "leon:baseline_period": {
+          "type": "object",
+          "description": "Baseline reference period used to build climatology (if applicable).",
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Baseline start datetime (ISO 8601)."
+            },
+            "end": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Baseline end datetime (ISO 8601)."
+            }
+          },
+          "required": ["start", "end"],
+          "additionalProperties": false
+        },
+        "leon:analysis_period": {
+          "type": "object",
+          "description": "Analysis period covered by the product (if applicable).",
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Analysis start datetime (ISO 8601)."
+            },
+            "end": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Analysis end datetime (ISO 8601)."
+            }
+          },
+          "required": ["start", "end"],
+          "additionalProperties": false
+        },
+        "leon:parameters": {
+          "type": "object",
+          "description": "Key algorithm parameters used to generate anomaly/hotspot products (when relevant).",
+          "properties": {
+            "anomaly_z_threshold": {
+              "type": "number",
+              "description": "Z-score threshold used for exceedance screening."
+            },
+            "effect_threshold": {
+              "type": "number",
+              "description": "Effect size threshold (fraction above baseline) used for exceedance screening (e.g., 0.40)."
+            },
+            "min_months_per_year_for_hotspot": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Minimum number of anomalous months per year required to classify a hotspot."
+            },
+            "min_contiguous_pixels": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Minimum connected pixels (8-neighbourhood) required to retain hotspot clusters."
+            }
+          },
+          "additionalProperties": true
+        },
+        "leon:hydrology": {
+          "type": "object",
+          "description": "Hydrological context fields used for zoning and upstream/downstream interpretation.",
+          "properties": {
+            "hydro_dataset": {
+              "type": "string",
+              "description": "Hydrology dataset used (e.g., HydroSHEDS/HydroBASINS).",
+              "examples": ["HydroSHEDS/HydroBASINS"]
+            },
+            "hydrobasins_level": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12,
+              "description": "HydroBASINS level used (1–12), if applicable."
+            },
+            "zone_type": {
+              "type": "string",
+              "description": "Hydrological zone represented by the product, if applicable.",
+              "enum": ["W", "U", "D", "B", "OP", "none"]
+            },
+            "max_distance_km": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Maximum river-network distance used to trace the zone (km), if applicable.",
+              "examples": [15]
+            }
+          },
+          "additionalProperties": true
+        },
+        "finance:intended_use": {
+          "type": "array",
+          "description": "Intended Nature Finance use cases supported by this product.",
+          "items": {
+            "type": "string"
+          },
+          "examples": [[
+            "asset-level risk screening",
+            "TNFD-aligned disclosure support",
+            "CSRD/ESRS reporting support",
+            "portfolio aggregation"
+          ]]
+        },
+        "finance:notes": {
+          "type": "string",
+          "description": "Optional free-text note on how the product supports finance decision-making, including caveats (e.g., anomaly-based screening vs confirmed pollution)."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "required": ["properties"],
+  "additionalProperties": true
+}
