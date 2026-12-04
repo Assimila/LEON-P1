@@ -620,8 +620,33 @@
                   "from_parameter": "data"
                 },
                 "index": 1
-              }
-            },
+              },
+              "result": true
+            }
+          }
+        }
+      }
+    },
+    "adddimension5": {
+      "process_id": "add_dimension",
+      "arguments": {
+        "data": {
+          "from_node": "reducedimension7"
+        },
+        "label": "lhs",
+        "name": "bands",
+        "type": "bands"
+      }
+    },
+    "reducedimension8": {
+      "process_id": "reduce_dimension",
+      "arguments": {
+        "data": {
+          "from_node": "mergecubes2"
+        },
+        "dimension": "bands",
+        "reducer": {
+          "process_graph": {
             "arrayelement12": {
               "process_id": "array_element",
               "arguments": {
@@ -629,26 +654,6 @@
                   "from_parameter": "data"
                 },
                 "index": 2
-              }
-            },
-            "divide2": {
-              "process_id": "divide",
-              "arguments": {
-                "x": {
-                  "from_node": "arrayelement11"
-                },
-                "y": {
-                  "from_node": "arrayelement12"
-                }
-              }
-            },
-            "subtract2": {
-              "process_id": "subtract",
-              "arguments": {
-                "x": {
-                  "from_node": "divide2"
-                },
-                "y": 1.0
               },
               "result": true
             }
@@ -660,18 +665,29 @@
       "process_id": "apply",
       "arguments": {
         "data": {
-          "from_node": "reducedimension7"
+          "from_node": "reducedimension8"
         },
         "process": {
           "process_graph": {
-            "gte3": {
-              "process_id": "gte",
+            "multiply1": {
+              "process_id": "multiply",
               "arguments": {
                 "x": {
                   "from_parameter": "x"
                 },
                 "y": {
                   "from_parameter": "effect_threshold"
+                }
+              }
+            },
+            "add1": {
+              "process_id": "add",
+              "arguments": {
+                "x": {
+                  "from_parameter": "x"
+                },
+                "y": {
+                  "from_node": "multiply1"
                 }
               },
               "result": true
@@ -680,22 +696,13 @@
         }
       }
     },
-    "convertdatatype3": {
-      "process_id": "convert_data_type",
+    "adddimension6": {
+      "process_id": "add_dimension",
       "arguments": {
         "data": {
           "from_node": "apply4"
         },
-        "data_type": "bool"
-      }
-    },
-    "adddimension5": {
-      "process_id": "add_dimension",
-      "arguments": {
-        "data": {
-          "from_node": "convertdatatype3"
-        },
-        "label": "effect_ok",
+        "label": "rhs",
         "name": "bands",
         "type": "bands"
       }
@@ -704,14 +711,14 @@
       "process_id": "merge_cubes",
       "arguments": {
         "cube1": {
-          "from_node": "adddimension4"
+          "from_node": "adddimension5"
         },
         "cube2": {
-          "from_node": "adddimension5"
+          "from_node": "adddimension6"
         }
       }
     },
-    "reducedimension8": {
+    "reducedimension9": {
       "process_id": "reduce_dimension",
       "arguments": {
         "data": {
@@ -738,8 +745,8 @@
                 "index": 1
               }
             },
-            "and1": {
-              "process_id": "and",
+            "gte3": {
+              "process_id": "gte",
               "arguments": {
                 "x": {
                   "from_node": "arrayelement13"
@@ -747,9 +754,74 @@
                 "y": {
                   "from_node": "arrayelement14"
                 }
+              },
+              "result": true
+            }
+          }
+        }
+      }
+    },
+    "adddimension7": {
+      "process_id": "add_dimension",
+      "arguments": {
+        "data": {
+          "from_node": "reducedimension9"
+        },
+        "label": "effect_ok",
+        "name": "bands",
+        "type": "bands"
+      }
+    },
+    "mergecubes4": {
+      "process_id": "merge_cubes",
+      "arguments": {
+        "cube1": {
+          "from_node": "adddimension4"
+        },
+        "cube2": {
+          "from_node": "adddimension7"
+        }
+      }
+    },
+    "reducedimension10": {
+      "process_id": "reduce_dimension",
+      "arguments": {
+        "data": {
+          "from_node": "mergecubes4"
+        },
+        "dimension": "bands",
+        "reducer": {
+          "process_graph": {
+            "arrayelement15": {
+              "process_id": "array_element",
+              "arguments": {
+                "data": {
+                  "from_parameter": "data"
+                },
+                "index": 0
               }
             },
-            "multiply1": {
+            "arrayelement16": {
+              "process_id": "array_element",
+              "arguments": {
+                "data": {
+                  "from_parameter": "data"
+                },
+                "index": 1
+              }
+            },
+            "and1": {
+              "process_id": "and",
+              "arguments": {
+                "x": {
+                  "from_node": "arrayelement15"
+                },
+                "y": {
+                  "from_node": "arrayelement16"
+                }
+              }
+            },
+            "multiply2": {
               "process_id": "multiply",
               "arguments": {
                 "x": 1.0,
@@ -767,7 +839,7 @@
       "process_id": "aggregate_temporal_period",
       "arguments": {
         "data": {
-          "from_node": "reducedimension8"
+          "from_node": "reducedimension10"
         },
         "period": "year",
         "reducer": {
@@ -809,7 +881,7 @@
         }
       }
     },
-    "convertdatatype4": {
+    "convertdatatype3": {
       "process_id": "convert_data_type",
       "arguments": {
         "data": {
@@ -822,7 +894,7 @@
       "process_id": "apply_neighborhood",
       "arguments": {
         "data": {
-          "from_node": "convertdatatype4"
+          "from_node": "convertdatatype3"
         },
         "overlap": [
           {
@@ -871,7 +943,7 @@
         ]
       }
     },
-    "adddimension6": {
+    "adddimension8": {
       "process_id": "add_dimension",
       "arguments": {
         "data": {
@@ -915,7 +987,7 @@
         }
       }
     },
-    "adddimension7": {
+    "adddimension9": {
       "process_id": "add_dimension",
       "arguments": {
         "data": {
@@ -926,14 +998,14 @@
         "type": "bands"
       }
     },
-    "mergecubes4": {
+    "mergecubes5": {
       "process_id": "merge_cubes",
       "arguments": {
         "cube1": {
-          "from_node": "adddimension6"
+          "from_node": "adddimension8"
         },
         "cube2": {
-          "from_node": "adddimension7"
+          "from_node": "adddimension9"
         }
       }
     },
@@ -959,7 +1031,7 @@
         }
       }
     },
-    "adddimension8": {
+    "adddimension10": {
       "process_id": "add_dimension",
       "arguments": {
         "data": {
@@ -970,14 +1042,14 @@
         "type": "bands"
       }
     },
-    "mergecubes5": {
+    "mergecubes6": {
       "process_id": "merge_cubes",
       "arguments": {
         "cube1": {
-          "from_node": "mergecubes4"
+          "from_node": "mergecubes5"
         },
         "cube2": {
-          "from_node": "adddimension8"
+          "from_node": "adddimension10"
         }
       }
     },
@@ -1003,7 +1075,7 @@
         }
       }
     },
-    "adddimension9": {
+    "adddimension11": {
       "process_id": "add_dimension",
       "arguments": {
         "data": {
@@ -1014,14 +1086,14 @@
         "type": "bands"
       }
     },
-    "mergecubes6": {
+    "mergecubes7": {
       "process_id": "merge_cubes",
       "arguments": {
         "cube1": {
-          "from_node": "mergecubes5"
+          "from_node": "mergecubes6"
         },
         "cube2": {
-          "from_node": "adddimension9"
+          "from_node": "adddimension11"
         }
       }
     },
@@ -1034,7 +1106,7 @@
           "water_valid"
         ],
         "data": {
-          "from_node": "mergecubes6"
+          "from_node": "mergecubes7"
         }
       }
     },
