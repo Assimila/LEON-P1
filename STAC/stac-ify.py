@@ -6,14 +6,12 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-import geopandas as gpd
 import pystac
 import rasterio as rio
 import utils
 from pystac.layout import CustomLayoutStrategy
 from rio_cogeo.cogeo import cog_validate
 from rio_stac.stac import create_stac_item
-from shapely.geometry import mapping
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 DATA_DIR = SCRIPT_DIR / "data"
@@ -30,8 +28,7 @@ CATALOG_TITLE = "LEON Pilot 1 - Water Quality (Brazil)"
 CATALOG_DESCRIPTION = (
     "Output experimental dataset of LEON Pilot 1 for a selected area of the "
     "Jequitinhonha River watershed, Minas Gerais, Brazil. The products are a "
-    "2018-2022 NDTI monthly baseline, a 2025 hotspot and persistence raster, "
-    "and the 2025 Water Quality Risk Index."
+    "2018-2022 NDTI monthly baseline and a 2025 hotspot and persistence raster."
 )
 
 LICENSE = "CC-BY-NC-4.0"  # specified by Gerardo
@@ -97,8 +94,6 @@ class CollectionSpec:
 
 # NDTI is a dimensionless turbidity proxy, not a measured turbidity.
 NDTI_CF_PARAMETER = utils.cf_ext.CFObject(name="sea_water_turbidity", unit="1")
-# Normalised 0-1 score, following the Pilot 6 pattern for a fraction-like index.
-WQRI_CF_PARAMETER = utils.cf_ext.CFObject(name="area_fraction", unit="1")
 
 
 COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
@@ -116,14 +111,9 @@ COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
         osc_variables=("Hotspot persistence",),
         cf_parameters=(NDTI_CF_PARAMETER,),
     ),
-    # TODO: uncomment once geojson is available
-    # CollectionSpec(
-    #     id="water-quality-risk-index-2025",
-    #     data_path="P1_WaterQualityRiskIndex_2025_v1.geojson",
-    #     metadata_json="P1_WaterQualityRiskIndex_2025_v1.json",
-    #     osc_variables=("Water quality risk index",),
-    #     cf_parameters=(WQRI_CF_PARAMETER,),
-    # ),
+    # data/P1_WaterQualityRiskIndex_2025_v1.csv.csv
+    # PRR does not accept tabular data (CSV)
+    # I have asked the project team to provide a GeoJSON file instead
 )
 
 
@@ -232,59 +222,6 @@ def build_raster_item(spec: CollectionSpec, source: pystac.Item) -> pystac.Item:
     return item
 
 
-def geojson_geometry(
-    path: Path,
-) -> tuple[dict | None, list[float] | None]:
-    """Return a geometry and bbox spanning all non-null GeoJSON geometries.
-
-    Returns:
-        A tuple containing the combined geometry in EPSG:4326 and its
-        `[west, south, east, north]` bounding box.
-    """
-    frame = gpd.read_file(path)
-    if frame.crs is None:
-        raise ValueError(f"Missing CRS: {path}")
-
-    geometry = frame.to_crs("EPSG:4326").geometry.union_all()
-    if geometry.is_empty:
-        return None, None
-
-    return mapping(geometry), list(geometry.bounds)
-
-
-def build_geojson_item(spec: CollectionSpec, source: pystac.Item) -> pystac.Item:
-    """
-    Arguments:
-        spec:
-        source: The team's STAC Item from data/ from which to copy some metadata.
-    """
-    json_path = DATA_DIR / spec.data_path
-    print(f"processing {json_path}")
-    geometry, bbox = geojson_geometry(json_path)
-
-    item = pystac.Item(
-        id=source.id,
-        geometry=geometry,
-        bbox=bbox,
-        datetime=source.common_metadata.start_datetime,
-        properties={},
-    )
-    item.datetime = None
-    item.common_metadata.start_datetime = source.common_metadata.start_datetime
-    item.common_metadata.end_datetime = source.common_metadata.end_datetime
-
-    asset = pystac.Asset(
-        href=data_asset_href(json_path),
-        media_type=pystac.MediaType.GEOJSON,
-        title=json_path.stem,
-        roles=["data"],
-    )
-    item.add_asset("data", asset)
-    add_file_extension(asset, json_path)
-    apply_leon_p1_extension(source, item)
-    return item
-
-
 def copy_collection_thumbnail(collection_id: str) -> None:
     """Copy a collection thumbnail into its generated STAC directory."""
     src = THUMBNAILS_DIR / f"{collection_id}.png"
@@ -300,10 +237,7 @@ def build_collection(spec: CollectionSpec) -> pystac.Collection:
         raise TypeError
 
     properties = _item.properties
-    if spec.data_path.endswith(".geojson"):
-        item = build_geojson_item(spec, _item)
-    else:
-        item = build_raster_item(spec, _item)
+    item = build_raster_item(spec, _item)
 
     collection = pystac.Collection(
         id=spec.id,
