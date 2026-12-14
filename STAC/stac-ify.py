@@ -131,14 +131,20 @@ COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
 )
 
 
-def check_cog(path: Path):
+def check_cog(path: Path, verbose: bool = True) -> bool:
+    """
+    Returns:
+        True if the file is a valid COG, False otherwise.
+    """
     is_valid, errors, warnings = cog_validate(path, quiet=True)
-    if not is_valid:
-        print(f"NOT A VALID COG: {path}")
-    for error in errors:
-        print(f"> ERROR: {error}")
-    for warning in warnings:
-        print(f"> WARNING: {warning}")
+    if verbose:
+        if not is_valid:
+            print(f"NOT A VALID COG: {path}")
+        for error in errors:
+            print(f"> ERROR: {error}")
+        for warning in warnings:
+            print(f"> WARNING: {warning}")
+    return is_valid
 
 
 def data_asset_href(path: Path) -> str:
@@ -192,7 +198,7 @@ def build_raster_item(spec: CollectionSpec, source: pystac.Item) -> pystac.Item:
     properties = source.properties
     tif_path = DATA_DIR / spec.data_path
     print(f"processing {tif_path}")
-    check_cog(tif_path)
+    is_cog = check_cog(tif_path)
 
     with rio.open(tif_path) as dataset:
         # we use rio-stac to scaffold a STAC Item
@@ -214,6 +220,9 @@ def build_raster_item(spec: CollectionSpec, source: pystac.Item) -> pystac.Item:
     item.common_metadata.end_datetime = source.common_metadata.end_datetime
 
     (asset,) = item.assets.values()
+
+    if is_cog and asset.media_type == pystac.MediaType.GEOTIFF:
+        asset.media_type = pystac.MediaType.COG
 
     # STAC-REC-05 - asset title, file:size, and file:checksum
     asset.title = tif_path.stem
