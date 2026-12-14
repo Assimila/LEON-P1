@@ -31,13 +31,17 @@ $ tree
 ├── thumbnails
 │   ├── <collection-1>.png
 │   └── ...
+├── cog-ify.sh
 ├── environment.yml
 ├── readme.md
 └── stac-ify.py
 ```
 
-Unzip the file `09 - Work Packages/WP 2 Pilot Development/Deliverables/D2.5_Output_Experimental_Dataset/V2/P1_data/1. Data_shared_Feb2026.zip` from sharepoint,
-and place the contents in the `data/` directory.
+1. Unzip the file `09 - Work Packages/WP 2 Pilot Development/Deliverables/D2.5_Output_Experimental_Dataset/V2/P1_data/1. Data_shared_Feb2026.zip` from sharepoint, and place the contents in the `data/` directory.
+2. Create and activate the conda environment
+3. run `cog-ify.sh` to create the COGs
+4. run `stac-ify.py` to create the STAC catalogue
+5. push data/ and STAC/ to the S3 bucket
 
 # create conda environment
 

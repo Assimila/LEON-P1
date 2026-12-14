@@ -22,11 +22,7 @@ DESCRIPTIONS_DIR = SCRIPT_DIR / "descriptions"
 THUMBNAILS_DIR = SCRIPT_DIR / "thumbnails"
 THUMBNAIL_NAME = "thumbnail.png"
 
-# https://github.com/Assimila/LEON-P1/blob/v0.1.0/STAC-extension/leon-nature-finance-extension.schema.json
-LEON_P1_EXT_SCHEMA_URI = (
-    "https://raw.githubusercontent.com/Assimila/LEON-P1/v0.1.0/"
-    "STAC-extension/leon-nature-finance-extension.schema.json"
-)
+LEON_P1_EXT_SCHEMA_URI = "https://raw.githubusercontent.com/Assimila/stac-extension-leon-p1/refs/tags/v0.1.0/stac-extension/schema.json"
 S2_SPATIAL_RESOLUTION_M = 10
 
 CATALOG_ID = "leon-p1"
@@ -108,14 +104,14 @@ WQRI_CF_PARAMETER = utils.cf_ext.CFObject(name="area_fraction", unit="1")
 COLLECTION_SPECS: tuple[CollectionSpec, ...] = (
     CollectionSpec(
         id="baseline-monthly-climatology-2018-2022",
-        data_path="P1_BaselineMonthlyClimatology_2018_2022_v1.tif",
+        data_path="P1_BaselineMonthlyClimatology_2018_2022_v1_cog.tif",
         metadata_json="P1_BaselineMonthlyClimatology_2018-2022_v1.json",
         osc_variables=("NDTI baseline",),
         cf_parameters=(NDTI_CF_PARAMETER,),
     ),
     CollectionSpec(
         id="annual-hotspot-persistence-2025",
-        data_path="P1_AnnualHotspotPersistence 2025_v1.tif",
+        data_path="P1_AnnualHotspotPersistence 2025_v1_cog.tif",
         metadata_json="P1_AnnualHotspotPersistence 2025_v1.json",
         osc_variables=("Hotspot persistence",),
         cf_parameters=(NDTI_CF_PARAMETER,),
@@ -162,7 +158,7 @@ def add_file_extension(asset: pystac.Asset, path: Path) -> None:
 def apply_leon_p1_extension(source: pystac.Item, target: pystac.Item) -> None:
     """
     Copy leon: and finance: fields from source onto target, and declare the extension schema.
-    
+
     Looks for fields on `source` Item, and copies them to `target` Item.
     """
     for key, value in source.properties.items():
@@ -179,9 +175,7 @@ def apply_raster_bands(
 ) -> None:
     bands = asset.extra_fields.setdefault("bands", [])
     if len(bands) != len(bands_metadata):
-        raise ValueError(
-            f"Expected {len(bands_metadata)} bands, found {len(bands)}"
-        )
+        raise ValueError(f"Expected {len(bands_metadata)} bands, found {len(bands)}")
     for band, metadata in zip(bands, bands_metadata):
         for key in ("name", "description", "unit", "data_type"):
             if key in metadata:
