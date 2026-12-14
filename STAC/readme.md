@@ -36,6 +36,8 @@ $ tree
 └── stac-ify.py
 ```
 
+- `data/` should contain the unzipped archive from sharepoint `09 - Work Packages/WP 2 Pilot Development/Deliverables/D2.5_Output_Experimental_Dataset/V2/P1_data/1. Data_shared_Feb2026.zip`
+
 # create conda environment
 
 ```bash
