@@ -20,7 +20,9 @@ DESCRIPTIONS_DIR = SCRIPT_DIR / "descriptions"
 THUMBNAILS_DIR = SCRIPT_DIR / "thumbnails"
 THUMBNAIL_NAME = "thumbnail.png"
 
+# for this pilot, the team has created a custom STAC extension, which we will preserve here.
 LEON_P1_EXT_SCHEMA_URI = "https://raw.githubusercontent.com/Assimila/stac-extension-leon-p1/refs/tags/v0.1.0/stac-extension/schema.json"
+
 S2_SPATIAL_RESOLUTION_M = 10
 
 CATALOG_ID = "leon-p1"
